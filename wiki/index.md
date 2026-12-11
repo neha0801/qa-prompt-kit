@@ -14,3 +14,4 @@ Conventions: [SCHEMA.md](SCHEMA.md).
 - [Agent tooling](pages/concepts/agent-tooling.md) — the Claude Code plugins and skills this repo uses, and when to use each (sources: 1, updated: 2026-12-11)
 
 ## Analyses
+- [Best skills for good development habits](pages/analyses/best-skills-for-dev-habits.md) — shortlist of installed skills by development stage, with overlaps resolved (sources: 4, updated: 2026-12-11)

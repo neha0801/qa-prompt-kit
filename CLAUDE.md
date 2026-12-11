@@ -11,5 +11,7 @@ Full conventions:
 
 ## Engineering workflow
 Plugins are enabled in `.claude/settings.json`: gstack, pstack and mattpocock-skills.
-See `wiki/pages/concepts/agent-tooling.md` for when to use each. Before pushing,
-run `/pstack:unslop` and `/review` on the diff, and open PRs with `/gstack-ship`.
+See `wiki/pages/concepts/agent-tooling.md` for when to use each, and
+`wiki/pages/analyses/best-skills-for-dev-habits.md` for the recommended habits.
+Before pushing, run `/pstack:no-comments` and `/review` on the diff, and open PRs with
+`/gstack-ship`. Use `/pstack:unslop` on prose only (PR bodies, docs), never on code.
