@@ -1,0 +1,18 @@
+{
+  "max_age_days": 120,
+  "sources": [
+    {"id": "simplify-newgrad",  "name": "SimplifyJobs · New Grad",        "type": "simplify_json", "repo": "SimplifyJobs/New-Grad-Positions",    "branch": "dev",  "path": ".github/scripts/listings.json", "level": "New Grad"},
+    {"id": "simplify-intern",   "name": "SimplifyJobs · Internships",     "type": "simplify_json", "repo": "SimplifyJobs/Summer2026-Internships", "branch": "dev",  "path": ".github/scripts/listings.json", "level": "Internship"},
+    {"id": "vansh-newgrad",     "name": "vanshb03 · New Grad 2026",       "type": "simplify_json", "repo": "vanshb03/New-Grad-2026",             "branch": "dev",  "path": ".github/scripts/listings.json", "level": "New Grad"},
+    {"id": "vansh-intern",      "name": "vanshb03 · Internships 2026",    "type": "simplify_json", "repo": "vanshb03/Summer2026-Internships",    "branch": "dev",  "path": ".github/scripts/listings.json", "level": "Internship"},
+    {"id": "speedy-intern-us",  "name": "speedyapply · SWE Intern USA",   "type": "speedy_md", "repo": "speedyapply/2026-SWE-College-Jobs", "branch": "main", "path": "README.md",         "level": "Internship", "region": "USA"},
+    {"id": "speedy-newgrad-us", "name": "speedyapply · SWE New Grad USA", "type": "speedy_md", "repo": "speedyapply/2026-SWE-College-Jobs", "branch": "main", "path": "NEW_GRAD_USA.md",   "level": "New Grad",   "region": "USA"},
+    {"id": "speedy-intern-intl","name": "speedyapply · SWE Intern Intl",  "type": "speedy_md", "repo": "speedyapply/2026-SWE-College-Jobs", "branch": "main", "path": "INTERN_INTL.md",    "level": "Internship", "region": "International"},
+    {"id": "speedy-newgrad-intl","name": "speedyapply · SWE New Grad Intl","type": "speedy_md", "repo": "speedyapply/2026-SWE-College-Jobs", "branch": "main", "path": "NEW_GRAD_INTL.md",  "level": "New Grad",   "region": "International"},
+    {"id": "speedy-ai-intern",  "name": "speedyapply · AI Intern USA",    "type": "speedy_md", "repo": "speedyapply/2027-AI-College-Jobs",  "branch": "main", "path": "README.md",         "level": "Internship", "region": "USA", "category": "AI/ML/Data"},
+    {"id": "speedy-ai-newgrad", "name": "speedyapply · AI New Grad USA",  "type": "speedy_md", "repo": "speedyapply/2027-AI-College-Jobs",  "branch": "main", "path": "NEW_GRAD_USA.md",   "level": "New Grad",   "region": "USA", "category": "AI/ML/Data"},
+    {"id": "remotive",          "name": "Remotive API (remote)",          "type": "remotive",   "url": "https://remotive.com/api/remote-jobs?limit=500", "level": "Experienced"},
+    {"id": "arbeitnow",         "name": "Arbeitnow API",                  "type": "arbeitnow",  "url": "https://www.arbeitnow.com/api/job-board-api",     "level": "Experienced"},
+    {"id": "remoteok",          "name": "RemoteOK API (remote)",          "type": "remoteok",   "url": "https://remoteok.com/api",                        "level": "Experienced"}
+  ]
+}

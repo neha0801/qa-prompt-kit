@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Hunt Dashboard</title>
+<meta name="description" content="Job hunting dashboard aggregating listings from open-source GitHub job repos, with filters, charts and an application tracker.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="viz-root app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◆</span>
+      <div>
+        <h1>Job Hunt Dashboard</h1>
+        <p class="sub" id="dataStamp">Loading listings…</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" data-view="overview" aria-selected="true">Overview</button>
+      <button role="tab" data-view="jobs" aria-selected="false">Jobs <span class="pill" id="jobsCount">0</span></button>
+      <button role="tab" data-view="tracker" aria-selected="false">Tracker <span class="pill" id="trackCount">0</span></button>
+      <button role="tab" data-view="sources" aria-selected="false">Sources</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle theme">☾</button>
+  </header>
+
+  <!-- Shared filter row -->
+  <section class="filters" id="filters" aria-label="Filters">
+    <input type="search" id="q" placeholder="Search title, company, location…  (try: python, remote, “new york”)" aria-label="Search">
+    <select id="fLevel" aria-label="Level"><option value="">All levels</option></select>
+    <select id="fCat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="fSource" aria-label="Source"><option value="">All sources</option></select>
+    <select id="fAge" aria-label="Posted within">
+      <option value="">Any time</option>
+      <option value="1">Last 24 h</option>
+      <option value="3">Last 3 days</option>
+      <option value="7" >Last 7 days</option>
+      <option value="14">Last 14 days</option>
+      <option value="30">Last 30 days</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="fRemote"> Remote</label>
+    <label class="chk"><input type="checkbox" id="fSponsor"> Offers sponsorship</label>
+    <label class="chk"><input type="checkbox" id="fHideTracked"> Hide tracked</label>
+    <button class="ghost" id="resetBtn">Reset</button>
+  </section>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section class="view" id="view-overview">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <figure class="card">
+          <figcaption><h2>New postings per day</h2><span class="muted">last 45 days · filtered</span></figcaption>
+          <div class="chart" id="chartDaily"></div>
+        </figure>
+        <figure class="card">
+          <figcaption><h2>Top hiring companies</h2><span class="muted">open roles · filtered</span></figcaption>
+          <div class="chart" id="chartCompanies"></div>
+        </figure>
+        <figure class="card">
+          <figcaption><h2>Roles by category</h2><span class="muted">filtered</span></figcaption>
+          <div class="chart" id="chartCats"></div>
+        </figure>
+        <figure class="card">
+          <figcaption><h2>Top locations</h2><span class="muted">filtered</span></figcaption>
+          <div class="chart" id="chartLocs"></div>
+        </figure>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Freshest matches</h2><button class="ghost" data-goto="jobs">See all →</button></div>
+        <div id="freshList" class="fresh"></div>
+      </div>
+    </section>
+
+    <!-- JOBS -->
+    <section class="view" id="view-jobs" hidden>
+      <div class="table-tools">
+        <span id="resultInfo" class="muted"></span>
+        <div class="spacer"></div>
+        <label class="muted">Sort
+          <select id="sortBy">
+            <option value="p">Newest</option>
+            <option value="c">Company A–Z</option>
+            <option value="t">Title A–Z</option>
+          </select>
+        </label>
+        <button class="ghost" id="exportJobs">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table class="jobs">
+          <thead><tr>
+            <th>Company</th><th>Role</th><th>Location</th><th>Level</th><th>Category</th><th>Posted</th><th>Source</th><th class="right">Actions</th>
+          </tr></thead>
+          <tbody id="jobsBody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button class="ghost" id="prevPage">← Prev</button>
+        <span id="pageInfo" class="muted"></span>
+        <button class="ghost" id="nextPage">Next →</button>
+      </div>
+    </section>
+
+    <!-- TRACKER -->
+    <section class="view" id="view-tracker" hidden>
+      <div class="tracker-stats" id="funnel"></div>
+      <div class="table-tools">
+        <button id="addManual">+ Add a job manually</button>
+        <div class="spacer"></div>
+        <button class="ghost" id="exportTracker">Export JSON</button>
+        <label class="ghost file-btn">Import JSON<input type="file" id="importTracker" accept="application/json" hidden></label>
+        <button class="ghost" id="exportTrackerCsv">Export CSV</button>
+      </div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- SOURCES -->
+    <section class="view" id="view-sources" hidden>
+      <div class="card">
+        <h2>Where the listings come from</h2>
+        <p class="muted">Every listing is pulled from community-maintained, open-source GitHub repositories (plus a few free public job APIs). A GitHub Action refreshes the data daily. Add more repos in <code>scripts/sources.json</code>.</p>
+        <table class="jobs"><thead><tr><th>Source</th><th>Repository / API</th><th class="right">Jobs</th><th>Status</th></tr></thead><tbody id="sourcesBody"></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+
+  <dialog id="jobDialog">
+    <form method="dialog" id="jobForm">
+      <h2 id="dlgTitle">Track job</h2>
+      <div class="form-grid">
+        <label>Company<input name="c" required></label>
+        <label>Role<input name="t" required></label>
+        <label>Link<input name="u" type="url" placeholder="https://"></label>
+        <label>Location<input name="l"></label>
+        <label>Status
+          <select name="status"></select>
+        </label>
+        <label>Follow-up date<input name="follow" type="date"></label>
+        <label class="wide">Notes<textarea name="notes" rows="4" placeholder="Referral, recruiter name, interview prep…"></textarea></label>
+      </div>
+      <menu>
+        <button value="delete" id="dlgDelete" class="danger ghost">Remove</button>
+        <span class="spacer"></span>
+        <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+        <button value="save" id="dlgSave">Save</button>
+      </menu>
+    </form>
+  </dialog>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
