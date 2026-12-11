@@ -4,8 +4,8 @@ Prompt maker — and a **Job Hunt Dashboard** (in `docs/`).
 
 ## Job Hunt Dashboard
 
-A zero-dependency, static dashboard that aggregates **14,000+ open roles** from
-community-maintained, open-source GitHub job repositories, with search, filters,
+A zero-dependency, static dashboard that aggregates **12,000+ open US engineering roles**
+from companies' public job boards and open-source GitHub job lists, with search, filters,
 charts and a personal application tracker.
 
 ![overview](docs/screenshot.png)
@@ -26,22 +26,36 @@ charts and a personal application tracker.
 - **Sources** – which repos fed the current build and how many roles each contributed.
 - Light/dark theme, mobile-friendly, filters remembered between visits.
 
+### Personal profile
+
+`scripts/profile.json` sets what the build keeps (currently: US roles, experienced levels,
+engineering categories) and the dashboard's starting profile. In the dashboard's **Profile**
+tab you set years of experience, sponsorship need, target titles, skills, locations and
+minimum salary; every role gets a 0–100 match score from these settings.
+
+For each role the builder reads the job description to find visa-sponsorship wording
+("unable to sponsor", "U.S. citizens only", ITAR/clearance, "sponsorship available"),
+the required years of experience, the posted salary range and tech skills. It also matches
+the company against FY2025 H-1B filings (U.S. Department of Labor data).
+
 ### Data sources (all open source)
 
 | Source | Repo |
 |---|---|
+| Company job boards (Greenhouse, Ashby, Lever) for 1,500 US tech companies | seed list from [siddharthkumarx/job-postings-pipeline](https://github.com/siddharthkumarx/job-postings-pipeline) |
+| dreamworkhq – Senior SWE | [dreamworkhq/Senior-Software-Engineer-Jobs](https://github.com/dreamworkhq/Senior-Software-Engineer-Jobs) |
+| H-1B sponsor history (FY2025, DOL) | [flexapply/companies-that-sponsor-h1b](https://github.com/flexapply/companies-that-sponsor-h1b) |
 | SimplifyJobs – New Grad | [SimplifyJobs/New-Grad-Positions](https://github.com/SimplifyJobs/New-Grad-Positions) |
 | SimplifyJobs – Internships | [SimplifyJobs/Summer2026-Internships](https://github.com/SimplifyJobs/Summer2026-Internships) |
 | vanshb03 – New Grad | [vanshb03/New-Grad-2026](https://github.com/vanshb03/New-Grad-2026) |
 | vanshb03 – Internships | [vanshb03/Summer2026-Internships](https://github.com/vanshb03/Summer2026-Internships) |
 | speedyapply – SWE (US + Intl, intern + new grad) | [speedyapply/2026-SWE-College-Jobs](https://github.com/speedyapply/2026-SWE-College-Jobs) |
 | speedyapply – AI/ML (intern + new grad) | [speedyapply/2027-AI-College-Jobs](https://github.com/speedyapply/2027-AI-College-Jobs) |
-| Remotive, Arbeitnow, RemoteOK | free public job APIs (experienced / remote roles) |
 
 Add another repo by appending to `scripts/sources.json`. Supported formats:
 `simplify_json` (any fork using SimplifyJobs' `listings.json`), `speedy_md`
 (markdown tables with Company / Position / Location / Posting / Age columns),
-plus the three API parsers. A source that fails is skipped and shown as such.
+`dreamwork_md`, and `ats_boards` (a CSV of Greenhouse/Ashby/Lever board names). A source that fails is skipped and shown as such.
 
 ### Run locally
 
@@ -50,7 +64,7 @@ python3 scripts/fetch_jobs.py          # writes docs/data/jobs.json (stdlib only
 python3 -m http.server -d docs 8000    # open http://localhost:8000
 ```
 
-Options: `--only simplify-newgrad,remotive`, `--max-age 60` (days).
+Options: `--only ats-boards`, `--max-age 60` (days), `--no-profile` (keep every level and country), `--cache DIR` (reuse job-board data for 12 h).
 
 ### Deploy (GitHub Pages, auto-refresh)
 

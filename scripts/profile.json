@@ -1,0 +1,37 @@
+{
+  "label": "Senior software engineer \u00b7 7-8+ yrs \u00b7 US \u00b7 needs H-1B sponsorship",
+  "build_filter": {
+    "max_age_days": 120,
+    "location": "us",
+    "exclude_levels": [
+      "Internship",
+      "New Grad"
+    ],
+    "categories": [
+      "Software",
+      "AI/ML/Data",
+      "DevOps/Infra",
+      "QA/Test",
+      "Hardware",
+      "Quant"
+    ]
+  },
+  "dashboard_defaults": {
+    "years": 8,
+    "needs_sponsorship": true,
+    "target_titles": [
+      "software engineer",
+      "software developer",
+      "backend",
+      "full stack",
+      "fullstack",
+      "platform engineer",
+      "infrastructure engineer",
+      "technical staff"
+    ],
+    "skills": [],
+    "locations": [],
+    "remote_ok": true,
+    "min_salary": 0
+  }
+}
