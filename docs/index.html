@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job hunt dashboard</title>
+<meta name="claude:search" content="A personal job search dashboard that gathers thousands of open software engineering roles from company job boards and open-source GitHub job lists. Each role gets a match score against your profile, with visa sponsorship signals, salary and years of experience. Includes filters, charts of who is hiring, and a drag-and-drop application tracker board, like a personal job board or applicant tracking system.">
+<meta name="description" content="Personal job hunting dashboard: open roles from company job boards and open-source GitHub job lists, scored against your profile, with an application tracker.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="viz-root app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◆</span>
+      <div>
+        <h1>Job hunt dashboard</h1>
+        <p class="sub" id="dataStamp">Loading open roles…</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" data-view="overview" aria-selected="true">Overview</button>
+      <button role="tab" data-view="jobs" aria-selected="false">Jobs <span class="pill" id="jobsCount">0</span></button>
+      <button role="tab" data-view="tracker" aria-selected="false">Tracker <span class="pill" id="trackCount">0</span></button>
+      <button role="tab" data-view="profile" aria-selected="false">Profile</button>
+      <button role="tab" data-view="sources" aria-selected="false">Sources</button>
+    </nav>
+  </header>
+
+  <div class="loadbar" id="loadbar"><div id="loadfill"></div></div>
+  <div class="note" id="storeNote" hidden></div>
+
+  <!-- Shared filter row -->
+  <section class="filters" id="filters" aria-label="Filters">
+    <input type="search" id="q" placeholder="Search title, company, skill, city…   e.g.  backend python -manager &quot;new york&quot;" aria-label="Search">
+    <select id="fScore" aria-label="Match score">
+      <option value="">Any match</option>
+      <option value="50">Match 50+</option>
+      <option value="65">Match 65+</option>
+      <option value="80">Match 80+</option>
+    </select>
+    <select id="fSpon" aria-label="Sponsorship">
+      <option value="hide-blocked">Hide roles that rule out sponsorship</option>
+      <option value="sponsors">Only H-1B sponsors / offers sponsorship</option>
+      <option value="">Any sponsorship status</option>
+    </select>
+    <select id="fLevel" aria-label="Level"><option value="">All levels</option></select>
+    <select id="fCat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="fAge" aria-label="Posted within">
+      <option value="">Any time</option>
+      <option value="1">Last 24 h</option>
+      <option value="3">Last 3 days</option>
+      <option value="7">Last 7 days</option>
+      <option value="14">Last 14 days</option>
+      <option value="30">Last 30 days</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="fRemote"> Remote</label>
+    <label class="chk"><input type="checkbox" id="fSalary"> Shows salary</label>
+    <label class="chk"><input type="checkbox" id="fHideTracked"> Hide tracked</label>
+    <button class="ghost" id="resetBtn">Reset</button>
+  </section>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section class="view" id="view-overview">
+      <div class="profile-strip" id="profileStrip"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card">
+        <div class="card-head"><h2>Best matches for you</h2><button class="ghost" data-goto="jobs">See all →</button></div>
+        <div id="freshList" class="fresh"></div>
+      </div>
+      <div class="grid2">
+        <figure class="card">
+          <figcaption><h2>New matching roles per day</h2><span class="muted">last 45 days · filtered</span></figcaption>
+          <div class="chart" id="chartDaily"></div>
+        </figure>
+        <figure class="card">
+          <figcaption><h2>Companies hiring that sponsor H-1B</h2><span class="muted">open roles · filtered</span></figcaption>
+          <div class="chart" id="chartCompanies"></div>
+        </figure>
+        <figure class="card">
+          <figcaption><h2>Base salary ranges</h2><span class="muted">top of posted range · filtered</span></figcaption>
+          <div class="chart" id="chartSalary"></div>
+        </figure>
+        <figure class="card">
+          <figcaption><h2>Top locations</h2><span class="muted">filtered · click to search</span></figcaption>
+          <div class="chart" id="chartLocs"></div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- JOBS -->
+    <section class="view" id="view-jobs" hidden>
+      <div class="table-tools">
+        <span id="resultInfo" class="muted"></span>
+        <div class="spacer"></div>
+        <label class="muted">Sort
+          <select id="sortBy">
+            <option value="score">Best match</option>
+            <option value="p">Newest</option>
+            <option value="sal">Highest salary</option>
+            <option value="c">Company A–Z</option>
+          </select>
+        </label>
+        <button class="ghost" id="exportJobs">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table class="jobs stack">
+          <thead><tr>
+            <th>Match</th><th>Company</th><th>Role</th><th>Location</th><th>Sponsorship</th><th>Salary</th><th>Posted</th><th class="right">Actions</th>
+          </tr></thead>
+          <tbody id="jobsBody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button class="ghost" id="prevPage">← Prev</button>
+        <span id="pageInfo" class="muted"></span>
+        <button class="ghost" id="nextPage">Next →</button>
+      </div>
+    </section>
+
+    <!-- TRACKER -->
+    <section class="view" id="view-tracker" hidden>
+      <div class="kpis" id="funnel"></div>
+      <div class="table-tools">
+        <button id="addManual">+ Add a job manually</button>
+        <div class="spacer"></div>
+        <button class="ghost" id="exportTrackerCsv">Export CSV</button>
+        <button class="ghost" id="exportTracker">Back up (JSON)</button>
+        <label class="ghost file-btn">Restore backup<input type="file" id="importTracker" accept="application/json,.json" hidden></label>
+      </div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="view" id="view-profile" hidden>
+      <form class="card profile-form" id="profileForm">
+        <h2>Your search profile</h2>
+        <p class="muted">Every role gets a 0–100 match score from these settings. They're saved privately to your account.</p>
+        <div class="form-grid">
+          <label>Years of experience<input name="years" type="number" min="0" max="40" step="1"></label>
+          <label>Minimum base salary (USD / yr)<input name="minSalary" type="number" min="0" step="5000" placeholder="e.g. 170000"></label>
+          <label class="wide">Target titles <span class="hint">comma-separated; any match counts</span><input name="titles" placeholder="software engineer, backend, platform, staff"></label>
+          <label class="wide">Your skills <span class="hint">comma-separated; matched against job descriptions</span><input name="skills" placeholder="python, java, aws, kubernetes, distributed systems"></label>
+          <label class="wide">Preferred locations <span class="hint">cities or states, comma-separated; leave empty for anywhere in the US</span><input name="locations" placeholder="Seattle, Bay Area, New York, TX"></label>
+          <label class="wide">Companies to hide <span class="hint">comma-separated</span><input name="hideCompanies" placeholder=""></label>
+          <label class="chk"><input type="checkbox" name="needsSponsor"> I need H-1B visa sponsorship</label>
+          <label class="chk"><input type="checkbox" name="remoteOk"> Remote roles are fine</label>
+          <label class="chk"><input type="checkbox" name="wantManager"> Include engineering manager roles</label>
+        </div>
+        <menu><span class="spacer"></span><span id="profileSaved" class="muted"></span><button type="submit">Save profile</button></menu>
+      </form>
+      <div class="card">
+        <h2>How the match score works</h2>
+        <ul class="score-help">
+          <li><b>Sponsorship (up to 30):</b> the posting says it offers sponsorship, or the company filed H-1B petitions in FY2025 (more filings score higher). Postings that say "no sponsorship" or "U.S. citizens / clearance only" score 0 overall and are hidden by default.</li>
+          <li><b>Level (up to 20):</b> Senior and Staff/Principal roles fit 7+ years best; mid-level roles score less.</li>
+          <li><b>Experience (up to 15):</b> the "N+ years" the posting asks for, compared with yours.</li>
+          <li><b>Title and skills (up to 20):</b> your target titles, plus skills found in the job description.</li>
+          <li><b>Location and pay (up to 15):</b> your preferred places or remote, and posted salary at or above your minimum.</li>
+        </ul>
+        <p class="muted">Sponsorship signals come from the job description text and from U.S. Department of Labor H-1B filings. A company with past filings may still not sponsor a particular role, so check with the recruiter.</p>
+      </div>
+    </section>
+
+    <!-- SOURCES -->
+    <section class="view" id="view-sources" hidden>
+      <div class="card">
+        <h2>Where the listings come from</h2>
+        <p class="muted">Roles come straight from companies' public job boards (Greenhouse, Ashby and Lever, for the 1,500 US tech companies listed in an open-source seed file), plus community-maintained GitHub job lists. H-1B history comes from an open-source copy of U.S. Department of Labor data. This snapshot is rebuilt with <code>scripts/fetch_jobs.py</code>.</p>
+        <table class="jobs"><thead><tr><th>Source</th><th>Repository</th><th class="right">Roles</th><th>Status</th></tr></thead><tbody id="sourcesBody"></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="jobDialog">
+    <form method="dialog" id="jobForm">
+      <h2 id="dlgTitle">Track job</h2>
+      <div class="form-grid">
+        <label>Company<input name="c" required></label>
+        <label>Role<input name="t" required></label>
+        <label>Link<input name="u" type="url" placeholder="https://"></label>
+        <label>Location<input name="l"></label>
+        <label>Status<select name="status"></select></label>
+        <label>Follow-up date<input name="follow" type="date"></label>
+        <label class="wide">Notes<textarea name="notes" rows="4" placeholder="Referral, recruiter, sponsorship answer, interview prep…"></textarea></label>
+      </div>
+      <p class="confirm-row" id="confirmRow" hidden>Remove this job from your tracker? <button value="delete-yes" class="danger">Yes, remove</button></p>
+      <menu>
+        <button type="button" id="dlgDelete" class="danger ghost">Remove</button>
+        <span class="spacer"></span>
+        <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+        <button value="save" id="dlgSave">Save</button>
+      </menu>
+    </form>
+  </dialog>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
